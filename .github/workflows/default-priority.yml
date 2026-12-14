@@ -1,0 +1,36 @@
+name: Ensure default priority label
+
+on:
+  issues:
+    types: [opened, reopened, unlabeled]
+
+permissions:
+  issues: write
+
+jobs:
+  ensure-priority:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add P: default if none present
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const priorityLabels = [
+              'P: blocker',
+              'P: critical',
+              'P: major',
+              'P: default',
+              'P: minor'
+            ];
+            const current = context.payload.issue.labels.map(l => l.name);
+            const hasPriority = priorityLabels.some(p => current.includes(p));
+
+            if (!hasPriority) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ['P: default']
+              });
+              console.log('Added "P: default"');
+            }
