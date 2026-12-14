@@ -2,7 +2,7 @@
 name: Bug report (Markdown template)
 about: 'Report an unexpected problem or behavior'
 title: ''
-labels: 'P: default'
+labels: ['P: default', 'needs diagnosis']
 type: 'bug'
 assignees: ''
 ---

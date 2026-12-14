@@ -2,7 +2,7 @@
 name: Minor bug report (Markdown template)
 about: 'Report an unexpected problem or behavior - minor issue'
 title: ''
-labels: 'P: minor'
+labels: ['P: minor', 'needs diagnosis']
 type: 'bug'
 assignees: ''
 ---
