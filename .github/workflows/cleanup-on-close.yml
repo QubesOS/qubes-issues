@@ -1,0 +1,41 @@
+name: Remove inapplicable labels on issue close
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove labels that do not make sense on closed issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labelsToRemove = [
+              'needs diagnosis',
+              'waiting for upstream',
+              'S: in progress',
+              'help wanted'
+            ];
+
+            const current = context.payload.issue.labels.map(l => l.name);
+            const toRemove = labelsToRemove.filter(l => current.includes(l));
+
+            if (toRemove.length === 0) {
+              console.log('No status labels to remove.');
+              return;
+            }
+
+            for (const label of toRemove) {
+              await github.rest.issues.removeLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                name: label
+              });
+              console.log(`Removed "${label}"`);
+            }
