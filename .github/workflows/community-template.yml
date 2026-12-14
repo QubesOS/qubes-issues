@@ -1,0 +1,32 @@
+name: Auto-add "community template"
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  community-template:
+    runs-on: ubuntu-latest
+    # Only run when one of the relevant C: labels was just added
+    if: >
+      contains(fromJSON('["C: Kali","C: NixOS","C: Alpine Linux","C: Android","C: Arch Linux","C: CentOS","C: Gentoo","C: Kicksecure","C: macOS","C: MirageOS","C: openSUSE","C: ReactOS","C: Trisquel","C: Void Linux","C: Whonix"]'), github.event.label.name)
+    steps:
+      - name: Add community template label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.issue.labels.map(l => l.name);
+            if (labels.includes('community template')) {
+              console.log('Already present');
+              return;
+            }
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['community template']
+            });
+            console.log('Added "community template"');
