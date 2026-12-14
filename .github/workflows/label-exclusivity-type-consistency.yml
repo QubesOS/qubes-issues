@@ -1,0 +1,71 @@
+name: Label exclusivity and type consistency
+
+on:
+  issues:
+    types: [labeled, unlabeled, typed]   # "typed" = issue type changed (GitHub issue types)
+
+permissions:
+  issues: write
+
+jobs:
+  enforce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce exclusivity and type rules
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const issueNumber = issue.number;
+            const labels = issue.labels.map(l => l.name);
+            const added = context.payload.label?.name;          // present on "labeled"
+            const issueType = issue.type?.name?.toLowerCase();  // "bug," "feature," or "task"
+
+            // ---------- helpers ----------
+            async function remove(name) {
+              if (!labels.includes(name)) return;
+              try {
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  name
+                });
+                console.log(`Removed "${name}"`);
+              } catch (e) {
+                if (e.status !== 404) throw e;
+              }
+            }
+
+            async function add(name) {
+              if (labels.includes(name)) return;
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                labels: [name]
+              });
+              console.log(`Added "${name}"`);
+            }
+
+            // ---------- needs diagnosis ↔ diagnosed ----------
+            if (added === 'needs diagnosis') await remove('diagnosed');
+            if (added === 'diagnosed')       await remove('needs diagnosis');
+
+            // ---------- only one P: label ----------
+            const priorityLabels = [
+              'P: blocker',
+              'P: critical',
+              'P: major',
+              'P: default',
+              'P: minor'
+            ];
+            if (added && priorityLabels.includes(added)) {
+              for (const p of priorityLabels) {
+                if (p !== added) await remove(p);
+              }
+            }
+
+            // ---------- eol-4.2-candidate ↔ affects-4.3 ----------
+            if (added === 'eol-4.2-candidate') await remove('affects-4.3');
+            if (added === 'affects-4.3')       await remove('eol-4.2-candidate');
