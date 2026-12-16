@@ -13,7 +13,7 @@ jobs:
     # Only run when GitHub recorded the close reason as "duplicate"
     if: github.event.issue.state_reason == 'duplicate'
     steps:
-      - name: Add R: duplicate label
+      - name: 'Add R: duplicate label'
         uses: actions/github-script@v7
         with:
           script: |
