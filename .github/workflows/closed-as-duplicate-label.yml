@@ -1,0 +1,31 @@
+name: Add duplicate label when closed as duplicate
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  label-duplicate:
+    runs-on: ubuntu-latest
+    # Only run when GitHub recorded the close reason as "duplicate"
+    if: github.event.issue.state_reason == 'duplicate'
+    steps:
+      - name: Add R: duplicate label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.issue.labels.map(l => l.name);
+            if (labels.includes('R: duplicate')) {
+              console.log('Label already present');
+              return;
+            }
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['R: duplicate']
+            });
+            console.log('Added "R: duplicate"');
