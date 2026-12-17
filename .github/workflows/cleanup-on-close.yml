@@ -18,8 +18,15 @@ jobs:
             const labelsToRemove = [
               'needs diagnosis',
               'waiting for upstream',
+              'help wanted',
+              'S: planning',
+              'S: question',
+              'S: partial',
+              'S: blocked',
               'S: in progress',
-              'help wanted'
+              'S: needs review',
+              'S: in review',
+              'S: passed review'
             ];
 
             const current = context.payload.issue.labels.map(l => l.name);
